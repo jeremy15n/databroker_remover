@@ -13,7 +13,7 @@ function field(formData: FormData, name: string, max = 200): string | null {
 export async function saveProfile(formData: FormData) {
   const returnTo = String(formData.get("returnTo") || "/");
   const fullName = field(formData, "fullName");
-  const email = field(formData, "email");
+  const email = field(formData, "email")?.toLowerCase() ?? null;
   if (!fullName || !/\S+\s+\S+/.test(fullName)) {
     redirect(`${returnTo}?error=${encodeURIComponent("Enter your first and last name.")}`);
   }

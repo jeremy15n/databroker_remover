@@ -7,9 +7,10 @@ export async function getProfile() {
 
 export type ProfileData = NonNullable<Awaited<ReturnType<typeof getProfile>>>;
 
-/** Removal history is keyed by a hash of the email, never the address itself. */
+/** Removal history is keyed by a hash of the email, never the address itself.
+ *  Case and surrounding spaces are ignored so the key doesn't change if the address is retyped. */
 export function hashEmail(email: string): string {
-  return crypto.createHash("sha256").update(email).digest("hex");
+  return crypto.createHash("sha256").update(email.trim().toLowerCase()).digest("hex");
 }
 
 export function isUS(country: string | null | undefined): boolean {

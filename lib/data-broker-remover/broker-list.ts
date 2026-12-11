@@ -8,7 +8,8 @@ export async function getBrokerNames(): Promise<string[]> {
       orderBy: { name: "asc" },
       select: { name: true },
     });
-    return brokers.map((b) => b.name);
+    // A broker can have two rows (email request + web opt-out): list each name once
+    return [...new Set(brokers.map((b) => b.name))];
   } catch {
     // Fallback if DB is not yet initialized
     return BROKER_NAMES_FALLBACK;

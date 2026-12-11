@@ -11,28 +11,45 @@ interface RemovalEmailData extends UserDetails {
   companyName: string;
 }
 
+/** Escapes text for HTML, so details like "Smith & Sons" or "<Apt 4>" show as typed. */
+export function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function escapeFields(data: RemovalEmailData): RemovalEmailData {
+  return Object.fromEntries(
+    Object.entries(data).map(([k, v]) => [k, typeof v === "string" ? escapeHtml(v) : v]),
+  ) as RemovalEmailData;
+}
+
 export function renderRemovalEmail(data: RemovalEmailData): EmailContent {
+  const h = escapeFields(data);
   return {
     subject: "Data Removal Request",
     html: `<!DOCTYPE html>
 <html>
 <body>
-    <p>Dear ${data.companyName},</p>
+    <p>Dear ${h.companyName},</p>
 
     <p>I am writing to request the removal of my personal information from your database in accordance with applicable data privacy laws.</p>
 
     <p><strong>My Information:</strong></p>
     <ul>
-        <li>Name: ${data.name}</li>
-        <li>Address: ${data.street}, ${data.city}, ${data.postcode}, ${data.country}</li>
-        <li>Email: ${data.email}</li>
+        <li>Name: ${h.name}</li>
+        <li>Address: ${h.street}, ${h.city}, ${h.postcode}, ${h.country}</li>
+        <li>Email: ${h.email}</li>
     </ul>
 
     <p>Please confirm receipt of this request and provide information about the removal process and timeline.</p>
 
     <p>Thank you for your prompt attention to this matter.</p>
 
-    <p>Sincerely,<br>${data.name}</p>
+    <p>Sincerely,<br>${h.name}</p>
 </body>
 </html>`,
     text: `Dear ${data.companyName},
@@ -54,12 +71,13 @@ ${data.name}`,
 }
 
 export function renderGdprRemovalEmail(data: RemovalEmailData): EmailContent {
+  const h = escapeFields(data);
   return {
     subject: "Data Removal Request - GDPR Article 17 / CCPA Section 1798.105",
     html: `<!DOCTYPE html>
 <html>
 <body>
-    <p>Dear ${data.companyName},</p>
+    <p>Dear ${h.companyName},</p>
 
     <p>I am writing to exercise my rights under the <strong>General Data Protection Regulation (GDPR) Article 17 (Right to Erasure)</strong> and the <strong>California Consumer Privacy Act (CCPA) Section 1798.105 (Right to Delete)</strong>.</p>
 
@@ -67,9 +85,9 @@ export function renderGdprRemovalEmail(data: RemovalEmailData): EmailContent {
 
     <p><strong>My Information:</strong></p>
     <ul>
-        <li>Name: ${data.name}</li>
-        <li>Address: ${data.street}, ${data.city}, ${data.postcode}, ${data.country}</li>
-        <li>Email: ${data.email}</li>
+        <li>Name: ${h.name}</li>
+        <li>Address: ${h.street}, ${h.city}, ${h.postcode}, ${h.country}</li>
+        <li>Email: ${h.email}</li>
     </ul>
 
     <p><strong>I request the following:</strong></p>
@@ -84,7 +102,7 @@ export function renderGdprRemovalEmail(data: RemovalEmailData): EmailContent {
 
     <p>Thank you for your prompt attention to this matter.</p>
 
-    <p>Sincerely,<br>${data.name}</p>
+    <p>Sincerely,<br>${h.name}</p>
 </body>
 </html>`,
     text: `Dear ${data.companyName},
