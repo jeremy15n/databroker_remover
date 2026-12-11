@@ -69,6 +69,23 @@ npm run dev
   scanning is not included.
 - **No login.** The app only listens on this computer (127.0.0.1). Don't expose
   port 3000 to a network.
+- **Your email password is stored unencrypted** in the local database (the
+  `dbdata` Docker volume), so the app can send on your behalf. Use a Gmail App
+  Password rather than your real password: you can revoke it at any time at
+  myaccount.google.com/apppasswords. **Settings > Delete all my data** removes it.
+
+## Development
+
+```bash
+npm run typecheck   # TypeScript
+npm run lint        # ESLint (no warnings allowed)
+npm test            # Vitest unit tests (tests/)
+npm run build       # production build
+```
+
+CI (`.github/workflows/ci.yml`) runs all of these plus the migrations, seed,
+worker bundle and Docker image builds on every push to `main` and every pull
+request.
 
 ## Tech stack
 
