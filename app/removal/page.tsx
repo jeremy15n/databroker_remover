@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/data-broker-remover/db";
 import { getProfile, hashEmail, isUS } from "@/lib/data-broker-remover/profile";
 import { getSmtpConfig } from "@/lib/data-broker-remover/settings";
+import { daysSinceUnix } from "@/lib/data-broker-remover/time";
 import { getBrokerNames } from "@/lib/data-broker-remover/broker-list";
 import { getTrackingData } from "@/actions/data-broker-remover/tracking";
 import { RemovalSender } from "@/components/app/RemovalSender";
@@ -32,7 +33,7 @@ export default async function RemovalPage() {
     prisma.user.findUnique({ where: { id: hashEmail(profile.email) } }),
   ]);
 
-  const daysSince = user?.lastSent ? Math.floor((Date.now() / 1000 - user.lastSent) / 86400) : null;
+  const daysSince = user?.lastSent ? daysSinceUnix(user.lastSent) : null;
   let disabledReason: string | undefined;
   if (!smtp) disabledReason = "Set up email sending on the Settings page first.";
   else if (!profile.street || !profile.city || !profile.postcode)

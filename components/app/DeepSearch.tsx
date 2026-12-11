@@ -41,9 +41,19 @@ export function DeepSearch({
     else setError(r.error);
   }, []);
 
+  // Initial load: setState only runs after the request resolves, and not after unmount
   useEffect(() => {
-    if (available) refresh();
-  }, [available, refresh]);
+    if (!available) return;
+    let cancelled = false;
+    getDeepSearchResults().then((r) => {
+      if (cancelled) return;
+      if (r.ok) setResults(r);
+      else setError(r.error);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [available]);
 
   useEffect(() => {
     if (!results?.running) return;

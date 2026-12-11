@@ -2,6 +2,7 @@ import { prisma } from "./db";
 import { getSmtpConfig } from "./settings";
 import { hashEmail, ProfileData } from "./profile";
 import { lookupBreaches } from "./breaches";
+import { daysSinceUnix } from "./time";
 
 export type Severity = "critical" | "high" | "medium" | "low" | "info";
 
@@ -126,7 +127,7 @@ export async function buildRiskSummary(profile: ProfileData): Promise<{
   // --- Removal requests ---
   const user = await prisma.user.findUnique({ where: { id: hashEmail(profile.email) } });
   const requestsSent = await prisma.removalRequest.count({ where: { userId: hashEmail(profile.email) } });
-  const lastDays = user?.lastSent ? Math.floor((Date.now() / 1000 - user.lastSent) / 86400) : null;
+  const lastDays = user?.lastSent ? daysSinceUnix(user.lastSent) : null;
   if (lastDays === null) {
     issues.push({
       severity: "high",
