@@ -1,0 +1,61 @@
+x-app: &app
+  build: .
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    # Always keep the database in the persistent volume, whatever .env says
+    - DATABASE_URL=file:/app/data/databroker.db
+    - SPIDERFOOT_URL=${SPIDERFOOT_URL:-http://spiderfoot:5001}
+    - ZAP_URL=${ZAP_URL:-http://zap:8080}
+    - ZAP_API_KEY=${ZAP_API_KEY:?Run the launcher first (it creates .env)}
+  volumes:
+    - dbdata:/app/data
+  restart: unless-stopped
+
+services:
+  app:
+    <<: *app
+    ports:
+      # Only reachable from this computer. There is no login: don't expose this port.
+      - "127.0.0.1:3000:3000"
+
+  # Runs domain scans (Nuclei + ZAP) one at a time, outside the web server
+  worker:
+    <<: *app
+    command: ["node", "worker.js"]
+    depends_on:
+      - app
+      - zap
+
+  # OWASP ZAP for website scanning. Internal only.
+  zap:
+    image: zaproxy/zap-stable
+    command:
+      - zap.sh
+      - -daemon
+      - -host
+      - 0.0.0.0
+      - -port
+      - "8080"
+      - -config
+      - api.key=${ZAP_API_KEY:?Run the launcher first (it creates .env)}
+      - -config
+      - api.addrs.addr.name=.*
+      - -config
+      - api.addrs.addr.regex=true
+    restart: unless-stopped
+
+  # SpiderFoot for the deep search (passive modules only). Internal only.
+  spiderfoot:
+    build: ./docker/spiderfoot
+    volumes:
+      - sfdata:/var/lib/spiderfoot
+    restart: unless-stopped
+
+  # NordVPN (optional): see SETUP-GUIDE.md for a docker-compose.override.yml
+  # that routes the app, worker and SpiderFoot through a VPN container.
+
+volumes:
+  dbdata:
+  sfdata:

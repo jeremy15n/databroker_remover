@@ -1,0 +1,146 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        String   @id // SHA-256 hashed email
+  code      String?
+  codeExpiry DateTime?
+  verified  Boolean  @default(false)
+  lastSent  Int? // unix timestamp
+  createdAt DateTime @default(now())
+  sessionToken String? // set on verification; stored in an httpOnly cookie
+  requests  RemovalRequest[]
+  exposureScans ExposureScan[]
+}
+
+model Broker {
+  id         Int      @id @default(autoincrement())
+  name       String
+  email      String?
+  webFormUrl String?
+  searchDomain String? // people-search sites: domain used for the "check on Google" link
+  region     String   @default("ALL") // US, EU, ALL
+  category   String   @default("data-broker") // data-broker, people-search, marketing, ad-tech
+  active     Boolean  @default(true)
+  requests   RemovalRequest[]
+  listing    ListingCheck?
+}
+
+model RemovalRequest {
+  id           Int       @id @default(autoincrement())
+  userId       String
+  brokerId     Int
+  sentAt       DateTime  @default(now())
+  status       String    @default("sent") // sent, acknowledged, completed, failed
+  responseDate DateTime?
+  notes        String?
+  user         User      @relation(fields: [userId], references: [id])
+  broker       Broker    @relation(fields: [brokerId], references: [id])
+}
+
+// A SpiderFoot passive search started from the exposure check.
+// Only the kind of target is stored here; the results stay in SpiderFoot.
+model ExposureScan {
+  id         Int      @id @default(autoincrement())
+  userId     String
+  sfScanId   String
+  targetKind String // email, name, phone, username
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id])
+}
+
+// App settings entered in the browser (email sending, API keys). Stored only in
+// this computer's database; environment variables are used as a fallback.
+model Setting {
+  key   String @id
+  value String
+}
+
+// "My info": the details every check and removal request uses. Single row (id 1).
+model Profile {
+  id        Int      @id @default(1)
+  fullName  String
+  email     String
+  phone     String?
+  street    String?
+  city      String?
+  state     String?
+  postcode  String?
+  country   String   @default("United States")
+  usernames String?
+  updatedAt DateTime @updatedAt
+}
+
+// Your status on each people-search site (guided check).
+model ListingCheck {
+  id        Int      @id @default(autoincrement())
+  brokerId  Int      @unique
+  status    String // not-listed, listed, opt-out-sent, removed
+  updatedAt DateTime @updatedAt
+  broker    Broker   @relation(fields: [brokerId], references: [id], onDelete: Cascade)
+}
+
+// Cached breach lookup (free APIs are rate limited), refreshed on demand.
+model BreachCheck {
+  email     String   @id
+  source    String // xposedornot, hibp
+  data      String // JSON array of breaches
+  checkedAt DateTime @default(now())
+}
+
+// ---------------------------------------------------------------------------
+// Domain scan (Nuclei + OWASP ZAP)
+
+model Target {
+  id           Int       @id @default(autoincrement())
+  label        String?
+  kind         String // "url" or "host"
+  value        String    @unique
+  host         String
+  isPrivate    Boolean   @default(false)
+  verifyToken  String
+  verifiedAt   DateTime?
+  verifyMethod String?
+  createdAt    DateTime  @default(now())
+  scans        Scan[]
+}
+
+model Scan {
+  id         Int       @id @default(autoincrement())
+  targetId   Int
+  profile    String // quick, standard, full
+  status     String    @default("queued") // queued, running, cancelling, done, failed, cancelled
+  phase      String?
+  error      String?
+  createdAt  DateTime  @default(now())
+  startedAt  DateTime?
+  finishedAt DateTime?
+  target     Target    @relation(fields: [targetId], references: [id], onDelete: Cascade)
+  findings   Finding[]
+
+  @@index([status])
+}
+
+model Finding {
+  id          Int      @id @default(autoincrement())
+  scanId      Int
+  engine      String // nuclei, zap
+  severity    String // critical, high, medium, low, info
+  name        String
+  ruleId      String
+  location    String
+  description String?
+  remediation String?
+  references  String?
+  evidence    String?
+  createdAt   DateTime @default(now())
+  scan        Scan     @relation(fields: [scanId], references: [id], onDelete: Cascade)
+
+  @@index([scanId])
+}

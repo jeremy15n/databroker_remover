@@ -1,224 +1,103 @@
-# Data Broker Remover Tool
+# Privacy Toolkit
 
-A Next.js application that generates and sends removal request emails to data brokers. Built with Next.js 16, React 19, and AWS services.
+A self-hosted personal privacy dashboard. It runs on your own computer in Docker
+and opens in your browser at http://localhost:3000.
 
-## 🎯 What it Does
+| Page | What it does |
+|------|--------------|
+| **Overview** | Your risk level and a prioritized "what to fix" list |
+| **Breaches** | Which data breaches contain your email, and whether passwords leaked (free [XposedOrNot](https://xposedornot.com) lookup, or Have I Been Pwned with your own key). Also checks a password against Pwned Passwords without sending it anywhere |
+| **People search** | 27 people-search sites (Spokeo, Whitepages, TruePeopleSearch, ...). One click opens a search pre-filled with your name and city; mark whether you're listed, then use the opt-out link. Status is tracked |
+| **Removal** | One click emails deletion requests (CCPA / GDPR templates) to 75+ data brokers from your own email account, with history, a re-send cooldown and a list of brokers that need a web form |
+| **Deep search** | Passive OSINT with [SpiderFoot](https://github.com/smicallef/spiderfoot): what public sources say about your email, name, phone and usernames |
+| **Domain scan** | Vulnerability scan of websites/servers **you own**, using [Nuclei](https://github.com/projectdiscovery/nuclei) and [OWASP ZAP](https://www.zaproxy.org/). Ownership is verified with a DNS record or file |
+| **Settings** | Email sending (Gmail / Outlook / any SMTP), your details, optional HIBP key, delete all data |
 
-This tool helps you request the removal of your personal information from data broker databases by:
-1. Verifying your email address
-2. Collecting your information (name, address)
-3. Automatically sending removal requests to 60+ data brokers
-4. CC'ing you on all emails for transparency
+Everything is stored in a local SQLite database. Nothing is sent anywhere except
+the lookups each page names.
 
-## 🚀 Quick Start
+## Quick start (one click)
 
-### Prerequisites
+1. Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) (free).
+2. Download this project and unzip it (or `git clone` it).
+3. Double-click the launcher:
+   - **Windows:** `Setup-Windows.bat`
+   - **Mac:** `Setup-Mac.command` (the first time, right-click it and choose **Open**)
+   - **Linux:** `bash scripts/setup.sh`
 
-- Node.js 22 or higher
-- AWS Account with SES and DynamoDB access
-- pnpm (recommended) or npm
+The launcher asks no questions. It starts Docker if needed, builds everything
+(5-10 minutes the first time, seconds afterwards) and opens the app. Then:
 
-### Installation
+1. Enter your name and email on the welcome screen and click **Start my scan**.
+2. Work down the Overview list.
+3. To send removal requests, connect your email under **Settings**. For Gmail you
+   need an [App Password](https://myaccount.google.com/apppasswords) (Google
+   requires 2-Step Verification for it); your normal password won't work.
 
-```bash
-# Clone the repository
-git clone https://github.com/visible-cx/databroker_remover.git
-cd databroker_remover
+Run the same launcher any time to start the app again.
 
-# Install dependencies
-pnpm install
-
-# Copy environment template
-cp .env.example .env.local
-
-# Configure AWS services (see Setup Guide below)
-```
-
-### Running Locally
-
-```bash
-pnpm dev
-```
-
-Visit `http://localhost:3000`
-
-## ⚙️ AWS Setup
-
-### 1. Create DynamoDB Table
+## Manual start
 
 ```bash
-aws dynamodb create-table \
-    --table-name data-broker-remover-users \
-    --attribute-definitions AttributeName=id,AttributeType=S \
-    --key-schema AttributeName=id,KeyType=HASH \
-    --billing-mode PAY_PER_REQUEST \
-    --region eu-west-2
+cp .env.example .env            # then set ZAP_API_KEY to any random string
+docker compose up --build -d
+# open http://localhost:3000
+docker compose down             # stop (data is kept)
+docker compose down -v          # stop and delete all data
 ```
 
-### 2. Set Up SES Email Templates
-
-**Verify sender emails:**
-```bash
-aws ses verify-email-identity --email-address noreply@yourdomain.com --region eu-west-2
-aws ses verify-email-identity --email-address requests@yourdomain.com --region eu-west-2
-```
-
-**Create VerificationCode template:**
-```bash
-aws ses create-template --region eu-west-2 --cli-input-json '{
-  "Template": {
-    "TemplateName": "VerificationCode",
-    "SubjectPart": "Your Verification Code",
-    "HtmlPart": "<!DOCTYPE html><html><body><h2>Your Verification Code</h2><p>Your verification code is: <strong>{{code}}</strong></p><p>This code will expire in 30 minutes.</p></body></html>",
-    "TextPart": "Your verification code is: {{code}}\n\nThis code will expire in 30 minutes."
-  }
-}'
-```
-
-**Create CompanyEmail template:**
-```bash
-aws ses create-template --region eu-west-2 --cli-input-json '{
-  "Template": {
-    "TemplateName": "CompanyEmail",
-    "SubjectPart": "Data Removal Request",
-    "HtmlPart": "<!DOCTYPE html><html><body><p>Dear {{companyName}},</p><p>I am writing to request the removal of my personal information from your database.</p><p><strong>My Information:</strong></p><ul><li>Name: {{name}}</li><li>Address: {{street}}, {{city}}, {{postcode}}, {{country}}</li><li>Email: {{email}}</li></ul><p>Please confirm receipt of this request.</p><p>Sincerely,<br>{{name}}</p></body></html>",
-    "TextPart": "Dear {{companyName}},\n\nI am writing to request the removal of my personal information from your database.\n\nMy Information:\n- Name: {{name}}\n- Address: {{street}}, {{city}}, {{postcode}}, {{country}}\n- Email: {{email}}\n\nPlease confirm receipt of this request.\n\nSincerely,\n{{name}}"
-  }
-}'
-```
-
-### 3. Configure Environment Variables
-
-Edit `.env.local`:
+Development without Docker (domain and deep search need the containers):
 
 ```bash
-# AWS Configuration
-VITE_AWS_REGION=eu-west-2
-VITE_TABLE_NAME=data-broker-remover-users
-
-# Data Broker Email List
-VITE_COMPANIES=BrokerName1,email1@domain.com:BrokerName2,email2@domain.com
-
-# AWS Credentials (local dev only)
-AWS_ACCESS_KEY_ID=your_access_key
-AWS_SECRET_ACCESS_KEY=your_secret_key
+npm install
+npx prisma migrate dev
+npx prisma db seed
+npm run dev
 ```
 
-### 4. IAM Permissions
+## Limits worth knowing
 
-Your application needs these permissions:
+- **People-search checks are manual.** These sites block automated lookups, so
+  the app opens each search for you and you mark the result. Most opt-outs also
+  need a web form and an email confirmation.
+- **Breach lookups** through XposedOrNot are limited to about 25 per hour; results
+  are cached for a day.
+- **SpiderFoot** is no longer actively developed, so some of its modules return
+  nothing. Deep search is passive only (it never touches your accounts).
+- **Domain scans:** only scan systems you own or have written permission to test.
+  Scanning other people's systems can be illegal. OpenVAS/Greenbone network
+  scanning is not included.
+- **No login.** The app only listens on this computer (127.0.0.1). Don't expose
+  port 3000 to a network.
 
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Effect": "Allow",
-      "Action": ["ses:SendTemplatedEmail", "ses:SendBulkTemplatedEmail"],
-      "Resource": "*"
-    },
-    {
-      "Effect": "Allow",
-      "Action": ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:UpdateItem"],
-      "Resource": "arn:aws:dynamodb:REGION:ACCOUNT:table/data-broker-remover-users"
-    }
-  ]
-}
-```
+## Tech stack
 
-## 🔒 Privacy & Security
+Next.js 16 (App Router, server actions), React 19, Prisma + SQLite, Tailwind,
+nodemailer. Docker Compose services: `app` (web), `worker` (runs domain scans),
+`zap` and `spiderfoot`.
 
-- **Email Hashing**: Email addresses are hashed (SHA256) before storage
-- **No Personal Data Storage**: User details (name, address) are only used to generate emails and never stored
-- **Rate Limiting**: Users can only send requests once every 45 days
-- **Open Source**: Fully auditable code
+## Troubleshooting
 
-## 📦 Deployment
+**Launcher window closes / errors** - Make sure Docker Desktop is installed and
+running, then run the launcher again. Logs: `docker compose logs app`.
 
-### Vercel (Recommended)
+**Gmail says "Username and Password not accepted"** - Use a 16-character App
+Password, not your normal password.
 
-```bash
-# Install Vercel CLI
-npm i -g vercel
+**Deep search or domain scan unavailable** - Check `docker compose ps`; all four
+services should be running. Logs: `docker compose logs spiderfoot worker zap`.
 
-# Deploy
-vercel
-```
+**Start over** - Settings > Delete all my data, or `docker compose down -v`.
 
-Add environment variables in Vercel dashboard.
+See [SETUP-GUIDE.md](lib/data-broker-remover/SETUP-GUIDE.md) for settings, VPN
+routing and more.
 
-### Docker
+## License
 
-```bash
-# Build image
-docker build -t databroker-remover .
-
-# Run container
-docker run -p 3000:3000 --env-file .env.local databroker-remover
-```
-
-### Other Platforms
-
-Compatible with any Next.js hosting platform:
-- AWS Amplify
-- Netlify
-- Railway
-- Fly.io
-
-## 🛠️ Development
-
-### Project Structure
-
-```
-.
-├── app/                    # Next.js pages
-├── components/            # React components
-│   ├── ui/               # shadcn/ui components
-│   └── data-broker-remover/  # Tool components
-├── lib/                   # Utilities
-│   └── data-broker-remover/  # AWS clients, types
-└── actions/               # Server Actions
-    └── data-broker-remover/  # API handlers
-```
-
-### Tech Stack
-
-- **Framework**: Next.js 16 (App Router)
-- **Language**: TypeScript
-- **Styling**: Tailwind CSS
-- **UI Components**: Radix UI + shadcn/ui
-- **AWS Services**: SES (emails), DynamoDB (storage)
-
-## 📝 License
-
-MIT License - see [LICENSE](LICENSE) file for details.
-
-## 🤝 Contributing
-
-Contributions welcome! Please open an issue or submit a PR.
-
-## ⚠️ Troubleshooting
-
-**"Email address not verified"**
-- In SES sandbox mode, both sender and recipient must be verified
-
-**"Table does not exist"**
-- Check table name in `.env.local` matches DynamoDB table
-
-**"Access Denied"**
-- Verify IAM permissions are correctly configured
-
-## 📚 Additional Resources
-
-- [AWS SES Documentation](https://docs.aws.amazon.com/ses/)
-- [DynamoDB Developer Guide](https://docs.aws.amazon.com/dynamodb/)
-- [Next.js Documentation](https://nextjs.org/docs)
-
-## 💬 Support
-
-- [Issues](https://github.com/visible-cx/databroker_remover/issues)
-- [Discussions](https://github.com/visible-cx/databroker_remover/discussions)
+MIT License - see [LICENSE](LICENSE).
 
 ---
 
-Built by [Visible](https://www.visible.cx) | [Website](https://www.visible.cx) | [Community](https://www.visible.cx/join)
+Originally built by [Visible](https://www.visible.cx) as Data Broker Remover. This
+fork adds breach checks, people-search tracking, OSINT, domain scanning and a
+one-click launcher.

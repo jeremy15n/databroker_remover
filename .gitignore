@@ -32,3 +32,14 @@ yarn-error.log*
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local database and Docker overrides (contain personal data / secrets)
+*.db
+*.db-journal
+prisma/data/
+data/
+docker-compose.override.yml
+
+# Build output
+/dist/
+prisma/seed.js

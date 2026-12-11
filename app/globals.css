@@ -2,90 +2,44 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
-    --radius: 0.5rem;
+body {
+  @apply bg-slate-950 text-slate-200;
+}
+
+@layer components {
+  .card {
+    @apply rounded-lg border border-slate-800 bg-slate-900 p-5;
   }
-}
 
-@layer base {
-  body {
-    @apply bg-[#2E2A44];
+  .btn {
+    @apply inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
   }
-}
 
-/* Custom colors for Visible theme */
-.text-warmgray {
-  color: #e5e7eb;
-}
+  .btn-primary {
+    @apply btn bg-emerald-600 text-white hover:bg-emerald-500;
+  }
 
-.text-warmgray\/70 {
-  color: rgba(229, 231, 235, 0.7);
-}
+  .btn-secondary {
+    @apply btn border border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700;
+  }
 
-.text-warmgray\/80 {
-  color: rgba(229, 231, 235, 0.8);
-}
+  .btn-danger {
+    @apply btn bg-red-700 text-white hover:bg-red-600;
+  }
 
-.text-warmgray\/90 {
-  color: rgba(229, 231, 235, 0.9);
-}
+  .input {
+    @apply w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none;
+  }
 
-.bg-plum-900 {
-  background-color: #2E2A44;
-}
+  .label {
+    @apply mb-1 block text-xs font-medium uppercase tracking-wide text-slate-400;
+  }
 
-.bg-plum-800 {
-  background-color: #3f3a5a;
-}
+  .code {
+    @apply rounded bg-slate-950 px-2 py-1 font-mono text-xs text-emerald-300 break-all;
+  }
 
-.bg-plum-700 {
-  background-color: #4f4a6a;
-}
-
-.bg-plum-600 {
-  background-color: #5f5a7a;
-}
-
-.bg-plum-500 {
-  background-color: #6f6a8a;
-}
-
-.border-plum-700 {
-  border-color: #4f4a6a;
-}
-
-.border-plum-600 {
-  border-color: #5f5a7a;
-}
-
-.hover\:bg-plum-800:hover {
-  background-color: #3f3a5a;
-}
-
-.hover\:bg-plum-700:hover {
-  background-color: #4f4a6a;
-}
-
-.hover\:bg-plum-500:hover {
-  background-color: #6f6a8a;
+  .link {
+    @apply text-emerald-400 underline-offset-2 hover:underline;
+  }
 }

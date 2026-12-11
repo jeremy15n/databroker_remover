@@ -9,16 +9,17 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        // Legacy names used by older components, mapped onto the slate theme
         warmgray: {
-          DEFAULT: "#e5e7eb",
+          DEFAULT: "#e2e8f0",
         },
         plum: {
-          500: "#6f6a8a",
-          600: "#5f5a7a",
-          700: "#4f4a6a",
-          750: "#453f5f",
-          800: "#3f3a5a",
-          900: "#2E2A44",
+          500: "#64748b",
+          600: "#475569",
+          700: "#334155",
+          750: "#273449",
+          800: "#1e293b",
+          900: "#0f172a",
         },
       },
     },

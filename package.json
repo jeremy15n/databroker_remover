@@ -1,16 +1,26 @@
 {
-  "name": "data-broker-remover",
-  "version": "2.0.0",
+  "name": "privacy-toolkit",
+  "version": "3.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "postinstall": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "prisma db seed",
+    "db:reset": "prisma migrate reset",
+    "db:studio": "prisma studio",
+    "build:worker": "esbuild worker/index.ts --bundle --platform=node --format=cjs --external:@prisma/client --outfile=dist/worker.js",
+    "build:seed": "esbuild prisma/seed.ts --bundle --platform=node --format=cjs --external:@prisma/client --outfile=prisma/seed.js"
+  },
+  "prisma": {
+    "seed": "npx tsx prisma/seed.ts"
   },
   "dependencies": {
-    "@aws-sdk/client-dynamodb": "^3.939.0",
-    "@aws-sdk/client-ses": "^3.939.0",
+    "@prisma/client": "^6.6.0",
+    "nodemailer": "^6.10.1",
     "@radix-ui/react-collapsible": "^1.0.3",
     "@radix-ui/react-label": "^2.0.2",
     "@radix-ui/react-slot": "^1.2.0",
@@ -25,6 +35,9 @@
     "semver": "^7.7.3"
   },
   "devDependencies": {
+    "prisma": "^6.6.0",
+    "@types/nodemailer": "^6.4.17",
+    "tsx": "^4.19.4",
     "@types/node": "22.7.9",
     "@types/react": "^19",
     "@types/react-dom": "^19",
@@ -33,7 +46,8 @@
     "eslint-config-next": "16.0.3",
     "postcss": "^8.4.35",
     "tailwindcss": "^3.4.1",
-    "typescript": "^5.3.3"
+    "typescript": "^5.3.3",
+    "esbuild": "^0.27.0"
   },
   "engines": {
     "node": ">=22"
