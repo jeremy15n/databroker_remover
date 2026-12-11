@@ -1,8 +1,10 @@
 import nodemailer from "nodemailer";
 import { getSmtpConfig, SmtpConfig } from "./settings";
 
+type Transporter = ReturnType<typeof nodemailer.createTransport>;
+
 export async function getMailer(): Promise<{
-  transporter: nodemailer.Transporter;
+  transporter: Transporter;
   config: SmtpConfig;
 } | null> {
   const config = await getSmtpConfig();
