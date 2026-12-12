@@ -50,7 +50,7 @@ Development without Docker (domain and deep search need the containers):
 
 ```bash
 npm install
-npx prisma migrate dev
+npx prisma migrate dev   # Prisma settings are in prisma.config.ts
 npx prisma db seed
 npm run dev
 ```
@@ -89,7 +89,8 @@ request.
 
 ## Tech stack
 
-Next.js 16 (App Router, server actions), React 19, Prisma + SQLite, Tailwind,
+Next.js 16 (App Router, server actions), React 19, Prisma 7 + SQLite (better-sqlite3
+driver adapter, WAL mode), Tailwind,
 nodemailer. Docker Compose services: `app` (web), `worker` (runs domain scans),
 `zap` and `spiderfoot`.
 

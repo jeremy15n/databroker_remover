@@ -13,7 +13,7 @@ const config = [
     },
   },
   {
-    ignores: [".next/**", "dist/**", "node_modules/**", "prisma/seed.js", "next-env.d.ts"],
+    ignores: ["lib/generated/**", ".next/**", "dist/**", "node_modules/**", "prisma/seed.js", "next-env.d.ts"],
   },
 ];
 

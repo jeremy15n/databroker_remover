@@ -1,0 +1,11 @@
+{
+  "name": "privacy-toolkit-prisma-cli",
+  "private": true,
+  "description": "Prisma CLI for running migrations inside the Docker image (pinned, with the same security overrides as the app)",
+  "dependencies": {
+    "prisma": "7.10.1"
+  },
+  "overrides": {
+    "effect": "^3.22.6"
+  }
+}

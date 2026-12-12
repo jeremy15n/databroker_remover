@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { prisma } from "@/lib/data-broker-remover/db";
+import { prisma, prismaBase, withBusyRetry } from "@/lib/data-broker-remover/db";
 import { deleteScan as sfDeleteScan, stopScan as sfStopScan } from "@/lib/data-broker-remover/spiderfoot";
 
 function field(formData: FormData, name: string, max = 200): string | null {
@@ -43,15 +43,18 @@ export async function deleteAllData() {
     await sfStopScan(s.sfScanId);
     await sfDeleteScan(s.sfScanId);
   }
-  await prisma.$transaction([
-    prisma.exposureScan.deleteMany(),
-    prisma.removalRequest.deleteMany(),
-    prisma.user.deleteMany(),
-    prisma.listingCheck.deleteMany(),
-    prisma.breachCheck.deleteMany(),
-    prisma.profile.deleteMany(),
-    prisma.setting.deleteMany(),
-  ]);
+  // All or nothing; retried as a whole if the scan worker has the database busy
+  await withBusyRetry(() =>
+    prismaBase.$transaction([
+      prismaBase.exposureScan.deleteMany(),
+      prismaBase.removalRequest.deleteMany(),
+      prismaBase.user.deleteMany(),
+      prismaBase.listingCheck.deleteMany(),
+      prismaBase.breachCheck.deleteMany(),
+      prismaBase.profile.deleteMany(),
+      prismaBase.setting.deleteMany(),
+    ]),
+  );
   revalidatePath("/", "layout");
   redirect("/?deleted=1");
 }

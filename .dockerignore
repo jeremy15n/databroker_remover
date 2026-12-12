@@ -6,3 +6,12 @@ node_modules
 *.md
 .gitignore
 data/
+# Never bake a local database (personal data) into the image
+prisma/data/
+**/*.db
+**/*.db-journal
+# Rebuilt inside the image
+lib/generated/
+dist/
+prisma/seed.js
+tsconfig.tsbuildinfo

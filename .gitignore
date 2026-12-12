@@ -40,6 +40,9 @@ prisma/data/
 data/
 docker-compose.override.yml
 
+# Generated Prisma Client (npm install / prisma generate recreates it)
+/lib/generated/
+
 # Build output
 /dist/
 prisma/seed.js

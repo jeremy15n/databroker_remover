@@ -1,6 +1,4 @@
-import { PrismaClient } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import { prisma } from "../lib/data-broker-remover/db";
 
 interface BrokerSeed {
   name: string;
@@ -128,6 +126,11 @@ const brokers: BrokerSeed[] = [
 ];
 
 async function main() {
+  // WAL lets the web app and the scan worker read and write the database at the
+  // same time with far fewer "database is busy" conflicts. The setting is stored
+  // in the database file, so this only has to run once (it runs at every start).
+  await prisma.$queryRawUnsafe("PRAGMA journal_mode = WAL");
+
   console.log("Seeding database with broker data...");
 
   for (const broker of brokers) {
