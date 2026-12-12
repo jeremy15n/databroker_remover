@@ -11,8 +11,11 @@ describe("resolveDatabaseUrl", () => {
   });
 
   it("uses the default database when unset", () => {
+    // An explicit undefined still triggers the process.env default, so clear it (CI sets DATABASE_URL)
+    vi.stubEnv("DATABASE_URL", "");
     expect(resolveDatabaseUrl(undefined, root)).toBe(`file:${path.join(root, "prisma", "data", "databroker.db")}`);
     expect(resolveDatabaseUrl("  ", root)).toBe(`file:${path.join(root, "prisma", "data", "databroker.db")}`);
+    vi.unstubAllEnvs();
   });
 
   it("leaves absolute paths, Windows paths and :memory: alone", () => {
