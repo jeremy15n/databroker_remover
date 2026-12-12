@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Check, Loader2, Mail, Send, Server } from "lucide-react";
 import { saveEmailSettings, sendTestEmail } from "@/actions/data-broker-remover/settings";
+import { Callout } from "./ui";
 
 export function EmailSettings({
   initial,
@@ -42,28 +44,37 @@ export function EmailSettings({
 
   return (
     <div className="space-y-5">
-      <div className="grid gap-2 sm:grid-cols-3">
-        {[
-          ["gmail", "Gmail", "Recommended. 500 emails/day."],
-          ["outlook", "Outlook / Hotmail", "Microsoft accounts."],
-          ["other", "Other (SMTP)", "Any provider or your own domain."],
-        ].map(([id, title, text]) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => setProvider(id)}
-            className={`rounded-md border p-3 text-left text-sm ${
-              provider === id ? "border-emerald-500 bg-emerald-950/30" : "border-slate-700 hover:border-slate-500"
-            }`}
-          >
-            <span className="block font-medium text-slate-100">{title}</span>
-            <span className="text-xs text-slate-400">{text}</span>
-          </button>
-        ))}
+      <div className="grid gap-3 sm:grid-cols-3" role="radiogroup" aria-label="Email provider">
+        {(
+          [
+            ["gmail", "Gmail", "Recommended. 500 emails/day.", Mail],
+            ["outlook", "Outlook / Hotmail", "Microsoft accounts.", Mail],
+            ["other", "Other (SMTP)", "Any provider or your own domain.", Server],
+          ] as const
+        ).map(([id, title, text, Icon]) => {
+          const active = provider === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              onClick={() => setProvider(id)}
+              className={`choice ${active ? "choice-active" : ""}`}
+            >
+              <span className="flex items-center gap-2">
+                <Icon className={`h-4 w-4 ${active ? "text-brand-300" : "text-slate-500"}`} />
+                <span className="font-medium text-slate-100">{title}</span>
+                {active && <Check className="ml-auto h-4 w-4 text-brand-300" />}
+              </span>
+              <span className="mt-1 block text-xs text-slate-400">{text}</span>
+            </button>
+          );
+        })}
       </div>
 
       {provider === "gmail" && (
-        <div className="space-y-2 rounded-md border border-slate-800 bg-slate-950/60 p-4 text-sm text-slate-300">
+        <div className="space-y-2 rounded-lg border border-line bg-canvas/40 p-4 text-sm text-slate-300">
           <p className="font-medium text-slate-100">Why does Gmail need an App Password?</p>
           <p className="text-slate-400">
             Removal requests are sent from your own Gmail so brokers treat them as genuine and their replies
@@ -136,15 +147,19 @@ export function EmailSettings({
             <input id="smtp-reply" name="replyTo" className="input" defaultValue={initial.replyTo} placeholder="Same as the sending address" />
           </div>
         </div>
-        <div className="flex flex-wrap gap-3">
-          <button type="submit" disabled={saving} className="btn-primary">{saving ? "Saving..." : "Save"}</button>
+        <div className="flex flex-wrap gap-2 border-t border-line pt-4">
+          <button type="submit" disabled={saving} className="btn-primary">
+            {saving && <Loader2 className="h-4 w-4 animate-spin" />}
+            {saving ? "Saving..." : "Save"}
+          </button>
           <button type="button" onClick={runTest} disabled={!isConfigured || testing} className="btn-secondary">
+            {testing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
             {testing ? "Sending..." : "Send test email"}
           </button>
         </div>
       </form>
-      {saved && <p className={`text-sm ${saved.ok ? "text-emerald-400" : "text-red-400"}`}>{saved.message}</p>}
-      {test && <p className={`text-sm ${test.ok ? "text-emerald-400" : "text-red-400"}`}>{test.message}</p>}
+      {saved && <Callout tone={saved.ok ? "success" : "danger"} title={saved.message} />}
+      {test && <Callout tone={test.ok ? "success" : "danger"} title={test.message} />}
     </div>
   );
 }

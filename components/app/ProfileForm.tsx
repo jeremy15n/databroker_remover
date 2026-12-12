@@ -1,5 +1,24 @@
 import { saveProfile } from "@/actions/data-broker-remover/profile";
 import type { ProfileData } from "@/lib/data-broker-remover/profile";
+import { SubmitButton } from "./forms";
+
+function Field({
+  id,
+  label,
+  required,
+  className = "",
+  ...input
+}: { id: string; label: string; className?: string } & React.InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <div className={className}>
+      <label className="label" htmlFor={id}>
+        {label}
+        {required && <span className="ml-0.5 text-brand-300">*</span>}
+      </label>
+      <input id={id} name={id} required={required} className="input" {...input} />
+    </div>
+  );
+}
 
 /** "My info" form. Plain server form: works without JavaScript. */
 export function ProfileForm({
@@ -12,52 +31,39 @@ export function ProfileForm({
   submitLabel?: string;
 }) {
   return (
-    <form action={saveProfile} className="space-y-4">
+    <form action={saveProfile} className="space-y-6">
       <input type="hidden" name="returnTo" value={returnTo} />
-      <div className="grid gap-4 md:grid-cols-2">
-        <div>
-          <label className="label" htmlFor="fullName">Full name *</label>
-          <input id="fullName" name="fullName" required className="input" placeholder="Jane Doe" defaultValue={profile?.fullName ?? ""} />
+
+      <fieldset className="space-y-4">
+        <legend className="eyebrow mb-3">Identity</legend>
+        <div className="grid gap-4 md:grid-cols-2">
+          <Field id="fullName" label="Full name" required placeholder="Jane Doe" defaultValue={profile?.fullName ?? ""} />
+          <Field id="email" label="Email" type="email" required placeholder="you@example.com" defaultValue={profile?.email ?? ""} />
+          <Field id="phone" label="Phone" placeholder="+1 555 123 4567" defaultValue={profile?.phone ?? ""} />
+          <Field id="usernames" label="Usernames you use online" placeholder="janedoe, jdoe88" defaultValue={profile?.usernames ?? ""} />
         </div>
-        <div>
-          <label className="label" htmlFor="email">Email *</label>
-          <input id="email" name="email" type="email" required className="input" placeholder="you@example.com" defaultValue={profile?.email ?? ""} />
+      </fieldset>
+
+      <div className="border-t border-line" />
+
+      <fieldset className="space-y-4">
+        <legend className="eyebrow mb-3">Address</legend>
+        <div className="grid gap-4 md:grid-cols-2">
+          <Field id="street" label="Street address" className="md:col-span-2" placeholder="123 Main St" defaultValue={profile?.street ?? ""} />
+          <Field id="city" label="City" placeholder="Springfield" defaultValue={profile?.city ?? ""} />
+          <Field id="state" label="State / region" placeholder="IL" defaultValue={profile?.state ?? ""} />
+          <Field id="postcode" label="ZIP / postal code" placeholder="62701" defaultValue={profile?.postcode ?? ""} />
+          <Field id="country" label="Country" defaultValue={profile?.country ?? "United States"} />
         </div>
-        <div>
-          <label className="label" htmlFor="phone">Phone</label>
-          <input id="phone" name="phone" className="input" placeholder="+1 555 123 4567" defaultValue={profile?.phone ?? ""} />
-        </div>
-        <div>
-          <label className="label" htmlFor="usernames">Usernames you use online</label>
-          <input id="usernames" name="usernames" className="input" placeholder="janedoe, jdoe88" defaultValue={profile?.usernames ?? ""} />
-        </div>
-        <div className="md:col-span-2">
-          <label className="label" htmlFor="street">Street address</label>
-          <input id="street" name="street" className="input" placeholder="123 Main St" defaultValue={profile?.street ?? ""} />
-        </div>
-        <div>
-          <label className="label" htmlFor="city">City</label>
-          <input id="city" name="city" className="input" placeholder="Springfield" defaultValue={profile?.city ?? ""} />
-        </div>
-        <div>
-          <label className="label" htmlFor="state">State / region</label>
-          <input id="state" name="state" className="input" placeholder="IL" defaultValue={profile?.state ?? ""} />
-        </div>
-        <div>
-          <label className="label" htmlFor="postcode">ZIP / postal code</label>
-          <input id="postcode" name="postcode" className="input" placeholder="62701" defaultValue={profile?.postcode ?? ""} />
-        </div>
-        <div>
-          <label className="label" htmlFor="country">Country</label>
-          <input id="country" name="country" className="input" defaultValue={profile?.country ?? "United States"} />
-        </div>
+      </fieldset>
+
+      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-5">
+        <p className="max-w-lg text-xs leading-relaxed text-slate-500">
+          The address is needed for removal requests (brokers use it to find your records); city and state make
+          people-search checks accurate. Everything is stored only on this computer and can be deleted in Settings.
+        </p>
+        <SubmitButton pendingText="Saving">{submitLabel}</SubmitButton>
       </div>
-      <p className="text-xs text-slate-500">
-        Only name and email are required. The address is needed for removal requests (brokers use
-        it to find your records); city and state make people-search checks accurate. Everything is
-        stored only on this computer and you can delete it on the Settings page.
-      </p>
-      <button type="submit" className="btn-primary">{submitLabel}</button>
     </form>
   );
 }

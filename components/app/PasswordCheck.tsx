@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { passwordRange } from "@/actions/data-broker-remover/breaches";
+import { Callout } from "./ui";
 
 async function sha1Hex(text: string): Promise<string> {
   const buf = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(text));
@@ -14,6 +16,7 @@ async function sha1Hex(text: string): Promise<string> {
 /** Pwned Passwords check. The password never leaves the browser (k-anonymity). */
 export function PasswordCheck() {
   const [password, setPassword] = useState("");
+  const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [count, setCount] = useState<number | null>(null);
   const [error, setError] = useState("");
@@ -48,25 +51,37 @@ export function PasswordCheck() {
 
   return (
     <div className="space-y-3">
-      <form onSubmit={check} className="flex gap-3">
-        <input
-          type="password"
-          autoComplete="off"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="Type a password to check"
-          className="input"
-        />
-        <button type="submit" disabled={busy || !password} className="btn-primary shrink-0">
-          {busy ? "Checking..." : "Check"}
+      <form onSubmit={check} className="flex gap-2">
+        <div className="relative flex-1">
+          <input
+            type={show ? "text" : "password"}
+            autoComplete="off"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Type a password to check"
+            className="input pr-10 font-mono"
+            aria-label="Password to check"
+          />
+          <button
+            type="button"
+            onClick={() => setShow((s) => !s)}
+            className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-slate-500 hover:text-slate-300"
+            aria-label={show ? "Hide password" : "Show password"}
+          >
+            {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+          </button>
+        </div>
+        <button type="submit" disabled={busy || !password} className="btn-primary h-10 shrink-0">
+          {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+          {busy ? "Checking" : "Check"}
         </button>
       </form>
-      {error && <p className="text-sm text-red-400">{error}</p>}
-      {count === 0 && <p className="text-sm text-emerald-400">Not found in any known leak.</p>}
+      {error && <Callout tone="danger" title={error} />}
+      {count === 0 && <Callout tone="success" title="Not found in any known leak." />}
       {count !== null && count > 0 && (
-        <p className="text-sm text-red-400">
-          This password has appeared {count.toLocaleString()} times in leaks. Stop using it everywhere.
-        </p>
+        <Callout tone="danger" title={`Seen ${count.toLocaleString()} times in leaks`}>
+          Stop using this password everywhere and replace it with a unique one.
+        </Callout>
       )}
     </div>
   );

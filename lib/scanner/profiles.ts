@@ -44,11 +44,3 @@ export const PROFILES: Record<ProfileId, Profile> = {
 };
 
 export const SEVERITY_ORDER = ["critical", "high", "medium", "low", "info"] as const;
-
-export const SEVERITY_STYLE: Record<string, string> = {
-  critical: "bg-red-600 text-white",
-  high: "bg-orange-500 text-white",
-  medium: "bg-yellow-400 text-slate-900",
-  low: "bg-sky-500 text-white",
-  info: "bg-slate-500 text-white",
-};

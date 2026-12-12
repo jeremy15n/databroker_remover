@@ -2,44 +2,165 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  @apply bg-slate-950 text-slate-200;
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-canvas text-slate-300;
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  ::selection {
+    @apply bg-brand-500/40 text-white;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-brand-500/70 ring-offset-2 ring-offset-canvas;
+  }
+
+  /* Disclosure triangles are replaced by our own chevrons */
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply rounded-full border-2 border-solid border-canvas bg-slate-700/60;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
 }
 
 @layer components {
+  /* ---------- Surfaces ---------- */
   .card {
-    @apply rounded-lg border border-slate-800 bg-slate-900 p-5;
+    @apply rounded-xl border border-line bg-surface p-5 shadow-panel;
   }
 
+  .card-interactive {
+    @apply card transition-colors hover:border-line-strong hover:bg-surface-raised;
+  }
+
+  .panel {
+    @apply overflow-hidden rounded-xl border border-line bg-surface shadow-panel;
+  }
+
+  .panel-header {
+    @apply flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4;
+  }
+
+  .panel-title {
+    @apply text-sm font-semibold text-slate-100;
+  }
+
+  .panel-body {
+    @apply p-5;
+  }
+
+  .divide-line > * + * {
+    @apply border-t border-line;
+  }
+
+  .eyebrow {
+    @apply text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500;
+  }
+
+  /* ---------- Buttons ---------- */
   .btn {
-    @apply inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex h-9 select-none items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3.5 text-sm font-medium transition-all duration-150 disabled:pointer-events-none disabled:opacity-45;
   }
 
   .btn-primary {
-    @apply btn bg-emerald-600 text-white hover:bg-emerald-500;
+    @apply btn bg-brand-500 text-white shadow-[0_1px_0_0_rgba(255,255,255,0.18)_inset,0_6px_18px_-6px_rgba(61,105,250,0.6)] hover:bg-brand-400;
   }
 
   .btn-secondary {
-    @apply btn border border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700;
+    @apply btn border border-line-strong bg-surface-raised text-slate-200 hover:border-slate-600 hover:bg-surface-overlay hover:text-white;
+  }
+
+  .btn-ghost {
+    @apply btn text-slate-400 hover:bg-white/5 hover:text-slate-100;
   }
 
   .btn-danger {
-    @apply btn bg-red-700 text-white hover:bg-red-600;
+    @apply btn border border-red-500/30 bg-red-500/10 text-red-300 hover:border-red-500/50 hover:bg-red-500/20 hover:text-red-200;
   }
 
+  /* Size modifier: declared after the variants so it wins */
+  .btn-sm {
+    @apply h-8 px-2.5 text-xs;
+  }
+
+  /* ---------- Forms ---------- */
   .input {
-    @apply w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none;
+    @apply h-10 w-full rounded-lg border border-line-strong bg-canvas/60 px-3 text-sm text-slate-100 shadow-[inset_0_1px_2px_rgba(0,0,0,0.3)] transition-colors placeholder:text-slate-600 hover:border-slate-600 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15;
   }
 
   .label {
-    @apply mb-1 block text-xs font-medium uppercase tracking-wide text-slate-400;
+    @apply mb-1.5 block text-xs font-medium text-slate-400;
   }
 
+  .hint {
+    @apply mt-1 text-xs text-slate-500;
+  }
+
+  .checkbox {
+    @apply mt-0.5 h-4 w-4 shrink-0 rounded border-line-strong bg-canvas accent-brand-500;
+  }
+
+  .choice {
+    @apply relative cursor-pointer rounded-lg border border-line-strong bg-canvas/40 p-3.5 text-left text-sm transition-all hover:border-slate-600;
+  }
+
+  .choice-active {
+    @apply border-brand-500/70 bg-brand-500/[0.07] ring-1 ring-brand-500/40;
+  }
+
+  /* ---------- Content ---------- */
   .code {
-    @apply rounded bg-slate-950 px-2 py-1 font-mono text-xs text-emerald-300 break-all;
+    @apply rounded-md border border-line bg-canvas px-2 py-1 font-mono text-xs text-sky-300 break-all;
+  }
+
+  .kbd {
+    @apply inline-flex h-5 min-w-[20px] items-center justify-center rounded border border-line-strong bg-surface-raised px-1 font-mono text-[10px] font-medium text-slate-400;
   }
 
   .link {
-    @apply text-emerald-400 underline-offset-2 hover:underline;
+    @apply text-brand-300 underline-offset-4 transition-colors hover:text-brand-200 hover:underline;
+  }
+
+  .pill {
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-medium;
+  }
+
+  .table-head {
+    @apply text-[11px] font-semibold uppercase tracking-wider text-slate-500;
+  }
+
+  /* Subtle dotted grid used behind hero sections */
+  .bg-grid {
+    background-image: radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+    background-size: 18px 18px;
   }
 }

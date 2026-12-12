@@ -26,6 +26,8 @@ export async function buildRiskSummary(profile: ProfileData): Promise<{
     listed: number;
     unchecked: number;
     removed: number;
+    pending: number;
+    notListed: number;
     peopleSites: number;
     requestsSent: number;
     lastRemovalDaysAgo: number | null;
@@ -179,6 +181,8 @@ export async function buildRiskSummary(profile: ProfileData): Promise<{
       listed: listed.length,
       unchecked: unchecked.length,
       removed: removed.length,
+      pending: pending.length,
+      notListed: sites.filter((s) => s.listing?.status === "not-listed").length,
       peopleSites: sites.length,
       requestsSent,
       lastRemovalDaysAgo: lastDays,

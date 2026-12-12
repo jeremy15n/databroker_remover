@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { CalendarClock, CheckCircle2, Mail, MailCheck, Send, UserRound } from "lucide-react";
 import { prisma } from "@/lib/data-broker-remover/db";
 import { getProfile, hashEmail, isUS } from "@/lib/data-broker-remover/profile";
 import { getSmtpConfig } from "@/lib/data-broker-remover/settings";
@@ -9,8 +10,10 @@ import { getTrackingData } from "@/actions/data-broker-remover/tracking";
 import { RemovalSender } from "@/components/app/RemovalSender";
 import { TrackingDashboard } from "@/components/data-broker-remover/TrackingDashboard";
 import { DataBrokerInfo } from "@/components/data-broker-remover/DataBrokerInfo";
+import { KeyValue, Meter, PageHeader, Panel, Pill, SectionHeading, StatCard } from "@/components/app/ui";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Removal requests" };
 
 const COOLDOWN_DAYS = parseInt(process.env.COOLDOWN_DAYS || "45");
 
@@ -41,48 +44,78 @@ export default async function RemovalPage() {
   else if (daysSince !== null && daysSince < COOLDOWN_DAYS)
     disabledReason = `Sent ${daysSince} days ago. Brokers have ${COOLDOWN_DAYS} days to respond; you can send again in ${COOLDOWN_DAYS - daysSince} days.`;
 
+  const completed = requests.filter((r) => r.status === "completed").length;
+  const responded = requests.filter((r) => r.status === "acknowledged" || r.status === "completed").length;
+  const address = [profile.street, [profile.city, profile.state].filter(Boolean).join(", "), profile.postcode, profile.country]
+    .filter(Boolean)
+    .join(" · ");
+
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-semibold text-slate-100">Removal requests</h1>
-        <p className="text-sm text-slate-400">
-          Emails data brokers asking them to delete everything they hold about you. Sent from your own
-          email account, with you CC&apos;d on each one.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Remediate"
+        title="Removal requests"
+        description="Email data brokers asking them to delete everything they hold about you. Sent from your own email account, with you CC'd on each one."
+      />
 
-      <section className="grid gap-6 lg:grid-cols-[1fr_1.4fr]">
-        <div className="card space-y-2 text-sm">
-          <div className="flex items-center justify-between">
-            <h2 className="font-semibold text-slate-100">Sent on your behalf</h2>
-            <Link href="/settings#me" className="link text-xs">Edit</Link>
-          </div>
-          <p className="text-slate-300">{profile.fullName}</p>
-          <p className="text-slate-400">{profile.email}</p>
-          <p className="text-slate-400">
-            {[profile.street, [profile.city, profile.state].filter(Boolean).join(", "), profile.postcode, profile.country]
-              .filter(Boolean)
-              .join(" · ") || "No address yet"}
-          </p>
-          <p className="pt-2 text-xs text-slate-500">
-            From: {smtp ? smtp.from : <Link href="/settings#email" className="link">set up email</Link>}
-          </p>
-        </div>
-        <div className="card">
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatCard label="Brokers covered" icon={Mail} tone="brand" value={brokerCount} sub="Accept email requests" />
+        <StatCard label="Requests sent" icon={Send} value={requests.length} sub={daysSince === null ? "Not sent yet" : `Last batch ${daysSince}d ago`} />
+        <StatCard label="Responded" icon={MailCheck} tone="info" value={responded} sub="Acknowledged or completed" />
+        <StatCard label="Completed" icon={CheckCircle2} tone={completed ? "good" : "neutral"} value={completed} sub="Data confirmed deleted" />
+      </section>
+
+      <section className="grid gap-4 lg:grid-cols-[1.5fr_1fr] lg:items-start">
+        <Panel title="New batch" icon={Send} description="Choose a template and send to every broker at once.">
           <RemovalSender brokerCount={brokerCount} disabledReason={disabledReason} />
+        </Panel>
+
+        <div className="space-y-4">
+          <Panel
+            title="Sent on your behalf"
+            icon={UserRound}
+            actions={<Link href="/settings#me" className="btn-ghost btn-sm">Edit</Link>}
+          >
+            <dl className="divide-line -my-2">
+              <KeyValue label="Name">{profile.fullName}</KeyValue>
+              <KeyValue label="Email">{profile.email}</KeyValue>
+              <KeyValue label="Address">{address || <span className="text-amber-300">Missing</span>}</KeyValue>
+              <KeyValue label="From">
+                {smtp ? smtp.from : <Link href="/settings#email" className="link">Set up email</Link>}
+              </KeyValue>
+            </dl>
+          </Panel>
+
+          <Panel title="Response window" icon={CalendarClock}>
+            {daysSince === null ? (
+              <p className="text-sm text-slate-400">The {COOLDOWN_DAYS}-day response window starts when you send your first batch.</p>
+            ) : (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-slate-400">Day {Math.min(daysSince, COOLDOWN_DAYS)} of {COOLDOWN_DAYS}</span>
+                  {daysSince >= COOLDOWN_DAYS ? <Pill tone="good" dot>Ready to resend</Pill> : <Pill tone="info" dot>Waiting</Pill>}
+                </div>
+                <Meter value={Math.min(daysSince, COOLDOWN_DAYS)} max={COOLDOWN_DAYS} tone={daysSince >= COOLDOWN_DAYS ? "good" : "info"} label="Response window elapsed" />
+              </div>
+            )}
+          </Panel>
         </div>
       </section>
 
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold text-slate-100">Tracking</h2>
-        <p className="text-sm text-slate-400">
-          Update each broker&apos;s status as replies arrive. People-search sites are handled on the{" "}
-          <Link href="/people-search" className="link">People search</Link> page.
-        </p>
+      <section className="space-y-4">
+        <SectionHeading
+          title="Tracking"
+          description={
+            <>
+              People-search sites are handled on the <Link href="/people-search" className="link">People search</Link> page.
+            </>
+          }
+        />
         <TrackingDashboard requests={requests} webFormBrokers={webFormBrokers} />
       </section>
 
-      <section>
+      <section className="space-y-4">
+        <SectionHeading title="FAQ" />
         <DataBrokerInfo brokerNames={brokerNames} />
       </section>
     </div>

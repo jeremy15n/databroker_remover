@@ -9,58 +9,32 @@ interface DataBrokerInfoProps {
 }
 
 export function DataBrokerInfo({ brokerNames }: DataBrokerInfoProps) {
-  const [openItems, setOpenItems] = useState<Set<number>>(new Set());
-
-  const toggleItem = (index: number) => {
-    setOpenItems((prev) => {
-      const newSet = new Set(prev);
-      if (newSet.has(index)) {
-        newSet.delete(index);
-      } else {
-        newSet.add(index);
-      }
-      return newSet;
-    });
-  };
+  const [open, setOpen] = useState<number | null>(null);
 
   const FAQ_ITEMS = [
     {
-      title: "HOW DOES IT WORK?",
+      title: "How does it work?",
       content: (
-        <div className="space-y-3">
-          <ol className="ml-5 list-decimal space-y-2 text-warmgray/80">
-            <li>Enter your email address</li>
-            <li>We&apos;ll send you a verification code</li>
-            <li>
-              Once you confirm the code, you can input your name & address to
-              generate the email to send to the broker. We do not store your name
-              or address, it is only used to generate the email.
-            </li>
-            <li>
-              We send the emails out. You will be CC&apos;d on them so you can
-              see them, you don&apos;t need to take any action.
-            </li>
-            <li>
-              Only your email address is stored once it has been hashed (SHA256),
-              and is deleted after 45 days. This is to ensure you don&apos;t send
-              out multiple emails within a short period of time. You&apos;re free
-              to repeat the process after 45 days.
-            </li>
-          </ol>
-        </div>
+        <ol className="ml-5 list-decimal space-y-2">
+          <li>Your name, email and address from My info fill in a deletion request for each broker.</li>
+          <li>The emails are sent from your own email account, and you are CC&apos;d on every one.</li>
+          <li>Replies come straight to your inbox. Update each broker&apos;s status in the tracking table as they arrive.</li>
+          <li>
+            Brokers have about 45 days to respond, so the app waits that long before letting you send again. Re-send every
+            few months: brokers often re-add people.
+          </li>
+        </ol>
       ),
     },
     {
-      title: "WHO ARE THE DATA BROKERS?",
+      title: `Who are the data brokers? (${brokerNames.length})`,
       content: (
         <div className="space-y-3">
-          <p className="text-warmgray/80">
-            This is the current list of {brokerNames.length} data brokers that
-            will be contacted:
-          </p>
-          <ul className="ml-5 grid grid-cols-2 gap-2 text-warmgray/80 text-sm">
+          <p>This is the current list of {brokerNames.length} data brokers that will be contacted:</p>
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs sm:grid-cols-3 lg:grid-cols-4">
             {brokerNames.map((broker) => (
-              <li key={broker} className="list-disc">
+              <li key={broker} className="flex items-center gap-2 truncate">
+                <span className="h-1 w-1 shrink-0 rounded-full bg-slate-600" />
                 {broker}
               </li>
             ))}
@@ -69,18 +43,15 @@ export function DataBrokerInfo({ brokerNames }: DataBrokerInfoProps) {
       ),
     },
     {
-      title: "WHAT TEMPLATES ARE AVAILABLE?",
+      title: "What templates are available?",
       content: (
-        <div className="space-y-3 text-warmgray/80">
+        <div className="space-y-3">
           <p>
-            <strong className="text-warmgray">Standard:</strong> A polite
-            removal request citing applicable data privacy laws.
+            <strong className="text-slate-200">Standard:</strong> A polite removal request citing applicable data privacy laws.
           </p>
           <p>
-            <strong className="text-warmgray">GDPR / CCPA:</strong> A stronger
-            request that explicitly cites GDPR Article 17 (Right to Erasure) and
-            CCPA Section 1798.105 (Right to Delete), and demands a response
-            within 30 days.
+            <strong className="text-slate-200">GDPR / CCPA:</strong> A stronger request that explicitly cites GDPR Article 17
+            (Right to Erasure) and CCPA Section 1798.105 (Right to Delete), and demands a response within 30 days.
           </p>
         </div>
       ),
@@ -88,29 +59,16 @@ export function DataBrokerInfo({ brokerNames }: DataBrokerInfoProps) {
   ];
 
   return (
-    <div className="w-full max-w-4xl mx-auto space-y-3">
+    <div className="panel divide-line">
       {FAQ_ITEMS.map((item, index) => {
-        const isOpen = openItems.has(index);
+        const isOpen = open === index;
         return (
-          <Collapsible.Root
-            key={index}
-            open={isOpen}
-            onOpenChange={() => toggleItem(index)}
-            className="border border-plum-600 rounded-lg overflow-hidden"
-          >
-            <Collapsible.Trigger className="w-full flex items-center justify-between p-4 bg-plum-800 hover:bg-plum-700 transition-colors">
-              <span className="font-semibold text-warmgray text-left">
-                {item.title}
-              </span>
-              <ChevronDown
-                className={`w-5 h-5 text-warmgray transition-transform duration-200 ${
-                  isOpen ? "transform rotate-180" : ""
-                }`}
-              />
+          <Collapsible.Root key={index} open={isOpen} onOpenChange={(o) => setOpen(o ? index : null)}>
+            <Collapsible.Trigger className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left transition-colors hover:bg-white/[0.02]">
+              <span className="text-sm font-medium text-slate-100">{item.title}</span>
+              <ChevronDown className={`h-4 w-4 shrink-0 text-slate-500 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} />
             </Collapsible.Trigger>
-            <Collapsible.Content className="bg-plum-900 p-4 border-t border-plum-600">
-              {item.content}
-            </Collapsible.Content>
+            <Collapsible.Content className="px-5 pb-5 text-sm leading-relaxed text-slate-400">{item.content}</Collapsible.Content>
           </Collapsible.Root>
         );
       })}
